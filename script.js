@@ -1,68 +1,68 @@
-const books = {
-    AI: ["Artificial Intelligence Basics", "Machine Learning Guide"],
-    JAVASCRIPT: ["JavaScript Essentials", "Advanced JavaScript"],
-    HTML: ["HTML for Beginners", "HTML5 Mastery"],
-    CSS: ["CSS Design Guide", "Flexbox & Grid"],
-    PYTHON: ["Python Crash Course", "Advanced Python"],
-};
+const API_KEY = "AIzaSyCgdttaxH8uBFAeXRqh3jky_7Rq2wBFhyA";
 
 const bookList = document.getElementById("bookList");
 const todoList = document.getElementById("todoList");
+const message = document.getElementById("message");
 
-function searchBooks() {
-    const input = document.getElementById("searchInput").value.trim().toLowerCase();
-    const message = document.getElementById("message");
+const allowedCategories = ["html", "css", "javascript", "python", "ai"];
 
+async function searchBooks() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
     bookList.innerHTML = "";
     message.textContent = "";
 
-    // Map lowercase input to actual object keys
-    const categoryMap = {
-        html: "HTML",
-        css: "CSS",
-        javascript: "JavaScript",
-        python: "Python",
-        ai: "AI"
-    };
-
-    // ❌ Invalid input
-    if (!categoryMap[input]) {
+    // Validation
+    if (!allowedCategories.includes(query)) {
         message.textContent = "Search only HTML, CSS, JavaScript, Python, AI";
-        setTimeout(() => message.textContent = "", 3000)
+        setTimeout(() => message.textContent = "", 3000);
         return;
     }
 
-    // ✅ Valid input
-    const category = categoryMap[input];
+    try {
+        const response = await fetch(
+            `https://www.googleapis.com/books/v1/volumes?q=${query}&key=${API_KEY}`
+        );
+        const data = await response.json();
 
-    books[category].forEach(book => {
-        const li = document.createElement("li");
-        li.innerHTML = `
-            ${book}
-            <button onclick="addToTodo('${book}')">Add</button>
-        `;
-        bookList.appendChild(li);
-    });
+        if (!data.items) {
+            message.textContent = "No books found.";
+            return;
+        }
+
+        data.items.slice(0, 8).forEach(book => {
+            const info = book.volumeInfo;
+            const sale = book.saleInfo;
+
+            const title = info.title || "No title";
+            const author = info.authors ? info.authors.join(", ") : "Unknown";
+            const image = info.imageLinks?.thumbnail || "";
+            const price = sale?.listPrice
+                ? `${sale.listPrice.amount} ${sale.listPrice.currencyCode}`
+                : "Free / Not for sale";
+
+            const div = document.createElement("div");
+            div.className = "book";
+            div.innerHTML = `
+                <img src="${image}" alt="${title}">
+                <h4>${title}</h4>
+                <p>${author}</p>
+                <p>💰 ${price}</p>
+                <button onclick="addToTodo('${title}')">📌 Add</button>
+            `;
+            bookList.appendChild(div);
+        });
+
+    } catch (error) {
+        message.textContent = "Error fetching books.";
+        console.error(error);
+    }
 }
 
-
-
-function addToTodo(book) {
+function addToTodo(title) {
     const li = document.createElement("li");
     li.innerHTML = `
-        <span>${book}</span>
-        <div class="action-btns">
-            <button onclick="toggleRead(this)">Read</button>
-            <button onclick="removeBook(this)">Delete</button>
-        </div>
+        ${title}
+        <button onclick="this.parentElement.remove()">❌</button>
     `;
     todoList.appendChild(li);
-}
-
-function toggleRead(btn) {
-    btn.parentElement.previousElementSibling.classList.toggle("read");
-}
-
-function removeBook(btn) {
-    btn.closest("li").remove();
 }

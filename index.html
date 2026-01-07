@@ -2,27 +2,25 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Book Search Todo App</title>
+    <title>Book Search & Reading Todo</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="container">
-    <h1>&#128218; Book Search Todo</h1>
+    <h1>&#128218;Book Search & Reading Todo</h1>
 
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search books">
-      <button onclick="searchBooks()">Search</button>
-    </div>
+    <!-- Search Input -->
+    <input type="text" id="searchInput" placeholder="Search HTML, CSS, JavaScript, Python, AI">
+    <button onclick="searchBooks()">Search</button>
 
-    <h2>Available Books</h2>
-    <ul id="bookList"></ul>
+    <p id="message"></p>
 
-    <h2>&#128204; My Reading Todo</h2>
+    <h2>&#128214; Available Books</h2>
+    <div id="bookList" class="book-grid"></div>
+
+    <h2>&#128204;  My Reading Todo</h2>
     <ul id="todoList"></ul>
-
-    <p id="message" style="color:red; font-weight:bold;"></p>
-
 </div>
 
 <script src="script.js"></script>
